@@ -13,14 +13,14 @@ const must=({data,error})=>{if(error)throw error;return data};
 const A={demo,today,uid,user:null,
  async login(code,pw){if(demo)return A.me();const{error}=await sb.auth.signInWithPassword({email:mail(code),password:pw});if(error)throw error;return A.me()},
  async logout(){A.user=null;if(sb)await sb.auth.signOut()},
- async me(){if(demo){await DEMO.ready;return A.user=DEMO.user}const{data:{session}}=await sb.auth.getSession();if(!session)return null;
+ async me(){if(demo){if(!["merch"].includes(DEMO.user.role))await DEMO.ready;return A.user=DEMO.user}const{data:{session}}=await sb.auth.getSession();if(!session)return null;
   try{const p=must(await sb.from('profiles').select('*').eq('id',session.user.id).single());localStorage.me=JSON.stringify(p);return A.user=p}catch(e){if(!navigator.onLine&&localStorage.me)return A.user=JSON.parse(localStorage.me);throw e}},
  async register(f){if(demo)return;const r=await fetch(CFG.url+'/functions/v1/register',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(f)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'failed')},
  async stores(){if(demo)return DEMO.stores;try{const s=must(await sb.from('stores').select('*').eq('active',true).order('branch_no'));const a=must(await sb.from('assignments').select('store_id,staff_code,days'));s.forEach(x=>x.plan=a.filter(y=>y.store_id===x.id).map(y=>({code:y.staff_code,days:y.days})));localStorage.stores=JSON.stringify(s);return s}catch(e){if(localStorage.stores)return JSON.parse(localStorage.stores);throw e}},
  async mine(){const v=await L.all('visits');return v.filter(x=>x.user_id===A.user.id)},
  async save(v){v.dirty=!demo;await L.put('visits',v);A.sync()},
  async addPhoto(v,kind,blob,meta){const p={id:uid(),kind,...meta,path:`${A.user.id}/${v.id}/${uid()}.jpg`};await L.put('photos',{id:p.path,blob,sent:demo});v.photos.push(p);await A.save(v);return p},
- async photo(p){if(demo&&p.path.startsWith("demo:")){const[,k,s]=p.path.split(":");return DEMO.shelf(k,+s)}if(urls[p.path])return urls[p.path];const l=await L.get('photos',p.path);if(l)return urls[p.path]=URL.createObjectURL(l.blob);if(demo)return'';const{data}=await sb.storage.from('visit-photos').createSignedUrl(p.path,3600);return urls[p.path]=data?.signedUrl||''},
+ async photo(p){if(demo&&p.path.startsWith("demo:")){const[,k,s]=p.path.split(":");await DEMO.ready;return DEMO.shelf(k,+s)}if(urls[p.path])return urls[p.path];const l=await L.get('photos',p.path);if(l)return urls[p.path]=URL.createObjectURL(l.blob);if(demo)return'';const{data}=await sb.storage.from('visit-photos').createSignedUrl(p.path,3600);return urls[p.path]=data?.signedUrl||''},
  busy:false,
  async pending(){return(await L.all('visits')).filter(v=>v.dirty&&v.user_id===A.user?.id).length},
  async sync(){if(demo||A.busy||!navigator.onLine||!A.user)return;A.busy=true;try{

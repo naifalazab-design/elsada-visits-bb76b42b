@@ -40,4 +40,4 @@ window.SKUS = [
  ['5283022014704','hand','ELSADA','السادا ناتشورالز غسول يدين فيلفيت روز 500 مل','ELSADA Naturals Hand Wash Velvet Rose 500 ml',null,12,'#c9365c','pump'],
  ['5283022014728','hand','ELSADA','السادا ناتشورالز غسول يدين بيري 500 مل','ELSADA Naturals Hand Wash Berry 500 ml',null,12,'#7a2a6b','pump'],
  ['5283022014711','hand','ELSADA','السادا ناتشورالز غسول يدين ميستيك عود 500 مل','ELSADA Naturals Hand Wash Mystic Oud 500 ml',null,12,'#8a5a2b','pump']
-].map(a=>({id:a[0],cat:a[1],brand:a[2],ar:a[3],en:a[4],img:a[5]?'img/'+a[5]+'.png':null,pack:a[6],tint:a[7],shape:a[8]}));
+].map(a=>({id:a[0],cat:a[1],brand:a[2],ar:a[3],en:a[4],img:a[5]?'img/'+a[5]+'.webp':null,pack:a[6],tint:a[7],shape:a[8]}));
