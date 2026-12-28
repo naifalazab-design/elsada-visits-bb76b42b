@@ -1,4 +1,4 @@
-/* ELSADA launch range: 17 items, in shelf order. img is null where the brand site has no picture yet. */
+/* ELSADA launch range: 17 items, in shelf order. Pictures follow the client's product file of 5 Dec 2026. */
 window.CATS = [
  {id:'gel', ar:'جل الشعر', en:'Hair Gel', tint:'#1f7fc4',
   place:{ar:'رف العناية بالشعر، قسم مثبتات الشعر', en:'Hair care aisle, styling section'},
@@ -25,19 +25,19 @@ window.CATS = [
 window.SKUS = [
  ['5287000234085','gel','ELSADA','السادا جل شعر 1000 مل رمادي','ELSADA Gel 1000 ml Gray','gel-gray',6,'#6f7a87'],
  ['5287000234566','gel','ELSADA','السادا جل شعر 1000 مل أزرق','ELSADA Gel 1000 ml Blue','gel-blue',6,'#1f7fc4'],
- ['5285001950942','gel','Elegance','إليغانس إكسترا سترونغ جل 250 مل','Elegance Extra Strong Hair Gel 250 ml',null,12,'#2b2f3a','jar'],
+ ['5285001950942','gel','Elegance','إليغانس إكسترا سترونغ جل 250 مل','Elegance Extra Strong Hair Gel 250 ml','elegance',12,'#2a3a9a','jar'],
  ['5283022018412','shampoo','ELSADA','السادا شامبو بالكيراتين 750 مل للشعر العادي','ELSADA Keratin Shampoo 750 ml Normal','shampoo-normal',12,'#1b62ad'],
  ['5283022018436','shampoo','ELSADA','السادا شامبو بالكيراتين 750 مل للشعر الجاف','ELSADA Keratin Shampoo 750 ml Dry','shampoo-dry',12,'#3f9a3b'],
  ['5283022018429','shampoo','ELSADA','السادا شامبو بالكيراتين 750 مل للشعر الدهني','ELSADA Keratin Shampoo 750 ml Greasy','shampoo-greasy',12,'#96318f'],
  ['5283022018474','cond','ELSADA','السادا بلسم بالكيراتين 750 مل بزيت الأرغان','ELSADA Keratin Conditioner 750 ml Argan Oil','conditioner',12,'#4a566c'],
- ['5283022011666','shower','ELSADA','السادا جل الاستحمام 750 مل استوائي','ELSADA Shower Gel 750 ml Exotic','shower-exotic',12,'#e0913a'],
+ ['5283022011666','shower','ELSADA','السادا جل الاستحمام 750 مل استوائي','ELSADA Shower Gel 750 ml Exotic','shower-hibiscus',12,'#3fa5a2'],
  ['5283022011659','shower','ELSADA','السادا جل الاستحمام 750 مل لافندر','ELSADA Shower Gel 750 ml Lavender','shower-lavender',12,'#8d6cb8'],
  ['5283022011673','shower','ELSADA','السادا جل الاستحمام 750 مل ورد','ELSADA Shower Gel 750 ml Rose','shower-rose',12,'#d9605a'],
  ['5283022012984','remover','ELSADA','السادا مزيل طلاء الأظافر بمضخة 200 مل أرجواني','ELSADA Nail Polish Remover Pump 200 ml Purple','remover-purple',12,'#8b45d6'],
  ['5283022012977','remover','ELSADA','السادا مزيل طلاء الأظافر بمضخة 200 مل زهري','ELSADA Nail Polish Remover Pump 200 ml Pink','remover-pink',12,'#e0409f'],
- ['5283022019976','cleaner','DIMEX','دايمكس ألترا فلش 1180 مل × 3 حبات','DIMEX Ultra Flush 1180 ml 3-pack',null,4,'#0f8f8a','trio'],
- ['5283022014759','hand','ELSADA','السادا ناتشورالز غسول يدين كالم لافندر 500 مل','ELSADA Naturals Hand Wash Calm Lavender 500 ml',null,12,'#8d6cb8','pump'],
- ['5283022014704','hand','ELSADA','السادا ناتشورالز غسول يدين فيلفيت روز 500 مل','ELSADA Naturals Hand Wash Velvet Rose 500 ml',null,12,'#c9365c','pump'],
- ['5283022014728','hand','ELSADA','السادا ناتشورالز غسول يدين بيري 500 مل','ELSADA Naturals Hand Wash Berry 500 ml',null,12,'#7a2a6b','pump'],
- ['5283022014711','hand','ELSADA','السادا ناتشورالز غسول يدين ميستيك عود 500 مل','ELSADA Naturals Hand Wash Mystic Oud 500 ml',null,12,'#8a5a2b','pump']
+ ['5283022019976','cleaner','DIMEX','دايمكس ألترا فلش 1180 مل × 3 حبات','DIMEX Ultra Flush 1180 ml 3-pack','dimex',4,'#c8202c','trio'],
+ ['5283022014759','hand','ELSADA','السادا ناتشورالز غسول يدين كالم لافندر 500 مل','ELSADA Naturals Hand Wash Calm Lavender 500 ml','hand-lavender',12,'#6b3fa8','pump'],
+ ['5283022014704','hand','ELSADA','السادا ناتشورالز غسول يدين فيلفيت روز 500 مل','ELSADA Naturals Hand Wash Velvet Rose 500 ml','hand-rose',12,'#c9365c','pump'],
+ ['5283022014728','hand','ELSADA','السادا ناتشورالز غسول يدين بيري 500 مل','ELSADA Naturals Hand Wash Berry 500 ml','hand-berry',12,'#b01c36','pump'],
+ ['5283022014711','hand','ELSADA','السادا ناتشورالز غسول يدين عود ملكي 500 مل','ELSADA Naturals Hand Wash Royal Oud 500 ml','hand-oud',12,'#d99a12','pump']
 ].map(a=>({id:a[0],cat:a[1],brand:a[2],ar:a[3],en:a[4],img:a[5]?'img/'+a[5]+'.webp':null,pack:a[6],tint:a[7],shape:a[8]}));

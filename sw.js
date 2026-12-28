@@ -1,6 +1,6 @@
 /* Always fetch the newest files; fall back to the saved copy when the store has no signal. */
 const C='elsada-app';
-const SHELL=['./','index.html','app.css','config.js','catalog.js','demo.js','api.js','report.js','app.js','manifest.json','vendor/pptxgen.bundle.js',...['gel-gray','gel-blue','conditioner','shampoo-normal','shampoo-dry','shampoo-greasy','shower-exotic','shower-lavender','shower-rose','remover-purple','remover-pink'].map(n=>'img/'+n+'.webp'),'img/icon-192.png','img/sadapack.png','img/rpg.png','img/hero.jpg'];
+const SHELL=['./','index.html','app.css','config.js','catalog.js','demo.js','api.js','report.js','app.js','manifest.json','vendor/pptxgen.bundle.js',...['gel-gray','gel-blue','conditioner','shampoo-normal','shampoo-dry','shampoo-greasy','shower-hibiscus','shower-lavender','shower-rose','remover-purple','remover-pink','elegance','dimex','hand-lavender','hand-rose','hand-berry','hand-oud'].map(n=>'img/'+n+'.webp'),'img/icon-192.png','img/sadapack.png','img/rpg.png','img/hero.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(e.request.method!=='GET'||(u.origin!==location.origin&&!font)||u.pathname.endsWith('version.json'))return;
