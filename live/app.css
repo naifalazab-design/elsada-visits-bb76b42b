@@ -85,3 +85,4 @@ button.li{width:100%;text-align:start;flex-wrap:nowrap;min-height:64px}.mini{fle
 .wrap:has(~.resume){padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .boot{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(160deg,#2b9be0,#073a6b);color:#fff;font-size:22px}.boot img{border-radius:20px}.boot .bar{width:150px;background:rgba(255,255,255,.25)}.boot .load{background:#fff}
 .pw{position:relative}.pw input{padding-right:54px}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:none;color:var(--mute);border-radius:10px}.link{display:block;width:100%;min-height:44px;margin-top:8px;background:none;color:#0b5fa8;font-weight:600}
+.field[hidden]{display:none}
