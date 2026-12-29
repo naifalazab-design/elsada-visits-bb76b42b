@@ -12,12 +12,16 @@ const mail=c=>c.trim().toLowerCase()+'@elsada-visits.app';
 const must=({data,error})=>{if(error)throw error;return data};
 const A={demo,today,uid,user:null,
  async login(code,pw){if(demo)return A.me();const{error}=await sb.auth.signInWithPassword({email:mail(code),password:pw});if(error)throw error;return A.me()},
- async logout(){A.user=null;if(sb)await sb.auth.signOut()},
+ async logout(){A.user=null;localStorage.removeItem('last');if(sb)await sb.auth.signOut()},
  async me(){if(demo){if(!["merch"].includes(DEMO.user.role))await DEMO.ready;return A.user=DEMO.user}const{data:{session}}=await sb.auth.getSession();if(!session)return null;
   try{const p=must(await sb.from('profiles').select('*').eq('id',session.user.id).single());localStorage.me=JSON.stringify(p);return A.user=p}catch(e){if(!navigator.onLine&&localStorage.me)return A.user=JSON.parse(localStorage.me);throw e}},
  async register(f){if(demo)return;const r=await fetch(CFG.url+'/functions/v1/register',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(f)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'failed')},
  async stores(){if(demo)return DEMO.stores;try{const s=must(await sb.from('stores').select('*').eq('active',true).order('branch_no'));const a=must(await sb.from('assignments').select('store_id,staff_code,days'));s.forEach(x=>x.plan=a.filter(y=>y.store_id===x.id).map(y=>({code:y.staff_code,days:y.days})));localStorage.stores=JSON.stringify(s);return s}catch(e){if(localStorage.stores)return JSON.parse(localStorage.stores);throw e}},
  async mine(){const v=await L.all('visits');return v.filter(x=>x.user_id===A.user.id)},
+ // One visit per store every 7 days: the last finished visit of each store, from this phone and from the server
+ async last(){const o={},add=l=>l.forEach(v=>{if(v.status==='done'&&!(o[v.store_id]>=v.visit_date))o[v.store_id]=v.visit_date});add(await A.mine());if(demo)add(DEMO.past.filter(v=>v.user_id===A.user.id));else{try{const l=must(await sb.from('visits').select('store_id,visit_date,status').eq('user_id',A.user.id).eq('status','done').gte('visit_date',A.shift(today(),-6)));localStorage.last=JSON.stringify(l);add(l)}catch(e){try{add(JSON.parse(localStorage.last||'[]'))}catch(x){}}}return o},
+ shift:(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10),
+ async week(date){const f=A.shift(date,-6);if(demo)return[...(await L.all('visits')),...DEMO.visits,...DEMO.past].filter(v=>v.status==='done'&&v.visit_date>=f&&v.visit_date<=date);return must(await sb.from('visits').select('store_id,visit_date,status').eq('status','done').gte('visit_date',f).lte('visit_date',date))},
  async save(v){v.dirty=!demo;await L.put('visits',v);A.sync()},
  async addPhoto(v,kind,blob,meta){const p={id:uid(),kind,...meta,path:`${A.user.id}/${v.id}/${uid()}.jpg`};await L.put('photos',{id:p.path,blob,sent:demo});v.photos.push(p);await A.save(v);return p},
  async photo(p){if(demo&&p.path.startsWith("demo:")){const[,k,s]=p.path.split(":");await DEMO.ready;return DEMO.shelf(k,+s)}if(urls[p.path])return urls[p.path];const l=await L.get('photos',p.path);if(l)return urls[p.path]=URL.createObjectURL(l.blob);if(demo)return'';const{data}=await sb.storage.from('visit-photos').createSignedUrl(p.path,3600);return urls[p.path]=data?.signedUrl||''},
@@ -29,7 +33,7 @@ const A={demo,today,uid,user:null,
     const stamp=JSON.stringify(v),{dirty,...row}=v;must(await sb.from('visits').upsert(row));
     const now=await L.get('visits',v.id);if(JSON.stringify(now)===stamp)await L.put('visits',{...v,dirty:false})}
   }catch(e){console.warn('sync',e)}finally{A.busy=false;dispatchEvent(new Event('synced'))}},
- async visits(date){if(demo){const l=await L.all('visits');return date===today()?[...l,...DEMO.visits]:l.filter(v=>v.visit_date===date)}return must(await sb.from('visits').select('*').eq('visit_date',date).order('in_at',{ascending:false}))},
+ async visits(date){if(demo){const l=await L.all('visits');return[...l,...DEMO.visits,...DEMO.past].filter(v=>v.visit_date===date)}return must(await sb.from('visits').select('*').eq('visit_date',date).order('in_at',{ascending:false}))},
  async people(){return demo?DEMO.people:must(await sb.from('profiles').select('*').order('created_at',{ascending:false}))},
  async roster(){return demo?DEMO.people.map(p=>({...p,code:p.code})):must(await sb.from('staff').select('*').order('name'))},
  async decide(id,status){if(demo){DEMO.people.find(p=>p.id===id).status=status;return}must(await sb.rpc('decide_request',{p_id:id,p_status:status}))},
