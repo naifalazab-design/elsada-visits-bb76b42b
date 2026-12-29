@@ -7,13 +7,18 @@ let dbp;const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open(dem
 const tx=async(s,m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
 const L={put:(s,v)=>tx(s,'readwrite',o=>o.put(v)),get:(s,k)=>tx(s,'readonly',o=>o.get(k)),all:s=>tx(s,'readonly',o=>o.getAll())};
 const urls={};
+// Coming back from a password e-mail: note it before the client reads and clears the address
+const back=new URLSearchParams(location.hash.slice(1)),recovery=back.get('type')==='recovery',expired=!!back.get('error_code');
 const sb=demo?null:supabase.createClient(CFG.url,CFG.key);
-const mail=c=>c.trim().toLowerCase()+'@elsada-visits.app';
+const mail=c=>{c=c.trim().toLowerCase();return c.includes('@')?c:c+'@elsada-visits.app'};
 const must=({data,error})=>{if(error)throw error;return data};
 // City names follow the app language
 const CITY={Riyadh:'الرياض',Taif:'الطائف',Dammam:'الدمام','Al-Madinah':'المدينة المنورة',Abha:'أبها',Tabuk:'تبوك',Jeddah:'جدة','Al-Kharj':'الخرج',Dhahran:'الظهران','Khamis Mushit':'خميس مشيط',Buraydah:'بريدة',Makkah:'مكة المكرمة'};
 const en=()=>localStorage.lang==='en',loc=l=>l.map(x=>{const c=x.city,n=x.name,a=x.name_ar;Object.defineProperty(x,'city',{get:()=>en()?c:CITY[c]||c,enumerable:true});if(n&&a)Object.defineProperty(x,'name',{get:()=>en()?n:a,enumerable:true});return x});
-const A={demo,today,uid,user:null,
+const A={recovery:!demo&&recovery,expired:!demo&&expired,demo,
+ async forgot(e){if(demo)return;const{error}=await sb.auth.resetPasswordForEmail(e.trim().toLowerCase(),{redirectTo:location.origin+location.pathname});if(error)throw error},
+ async setPassword(p){if(demo)return;const{error}=await sb.auth.updateUser({password:p});if(error)throw error},
+ async resetFor(id){if(demo)return'Abcd2345';const{data:{session}}=await sb.auth.getSession();const r=await fetch(CFG.url+'/functions/v1/elsada-reset',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'failed');return j.password},today,uid,user:null,
  async login(code,pw){if(demo)return A.me();const{error}=await sb.auth.signInWithPassword({email:mail(code),password:pw});if(error)throw error;return A.me()},
  async logout(){A.user=null;['last','me','stores'].forEach(k=>localStorage.removeItem(k));if(sb)await sb.auth.signOut()},
  async me(){if(demo){if(!["merch"].includes(DEMO.user.role))await DEMO.ready;return A.user=DEMO.user}const{data:{session}}=await sb.auth.getSession();if(!session)return null;
@@ -38,7 +43,7 @@ const A={demo,today,uid,user:null,
   }catch(e){console.warn('sync',e)}finally{A.busy=false;dispatchEvent(new Event('synced'))}},
  async visits(date){if(demo){const l=await L.all('visits');return[...l,...DEMO.visits,...DEMO.past].filter(v=>v.visit_date===date)}return must(await sb.from('elsada_visits').select('*').eq('visit_date',date).order('in_at',{ascending:false}))},
  async people(){return demo?DEMO.people:must(await sb.from('elsada_profiles').select('*').order('created_at',{ascending:false}))},
- async roster(){return demo?DEMO.people.map(p=>({...p,code:p.code})):loc(must(await sb.from('elsada_staff').select('*').order('name')))},
+ async roster(){return demo?DEMO.people.map(p=>({...p,code:p.code})):loc(must(await sb.from('elsada_staff').select('code,name,name_ar,role,region,city,manager_code').order('name')))},
  async decide(id,status){if(demo){DEMO.people.find(p=>p.id===id).status=status;return}must(await sb.rpc('elsada_decide_request',{p_id:id,p_status:status}))},
  async assign(store,code,days){if(demo){const s=DEMO.stores.find(x=>x.id===store);s.plan=(s.plan||[]).filter(p=>p.code!==code);if(days.length)s.plan.push({code,days});return}
   must(days.length?await sb.from('elsada_assignments').upsert({store_id:store,staff_code:code,days}):await sb.from('elsada_assignments').delete().match({store_id:store,staff_code:code}))}
