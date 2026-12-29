@@ -42,6 +42,7 @@ const A={recovery:!demo&&recovery,expired:!demo&&expired,demo,
     const now=await L.get('visits',v.id);if(JSON.stringify(now)===stamp)await L.put('visits',{...v,dirty:false})}
   }catch(e){console.warn('sync',e)}finally{A.busy=false;dispatchEvent(new Event('synced'))}},
  async visits(date){if(demo){const l=await L.all('visits');return[...l,...DEMO.visits,...DEMO.past].filter(v=>v.visit_date===date)}return must(await sb.from('elsada_visits').select('*').eq('visit_date',date).order('in_at',{ascending:false}))},
+ async range(a,b){if(demo){const l=await L.all('visits');return[...l,...DEMO.visits,...DEMO.past].filter(v=>v.visit_date>=a&&v.visit_date<=b)}const out=[];for(let i=0;;i+=1000){const p=must(await sb.from('elsada_visits').select('*').gte('visit_date',a).lte('visit_date',b).order('visit_date').order('id').range(i,i+999));out.push(...p);if(p.length<1000)return out}},
  async people(){return demo?DEMO.people:must(await sb.from('elsada_profiles').select('*').order('created_at',{ascending:false}))},
  async roster(){return demo?DEMO.people.map(p=>({...p,code:p.code})):loc(must(await sb.from('elsada_staff').select('code,name,name_ar,role,region,city,manager_code').order('name')))},
  async decide(id,status){if(demo){DEMO.people.find(p=>p.id===id).status=status;return}must(await sb.rpc('elsada_decide_request',{p_id:id,p_status:status}))},
